@@ -20,13 +20,34 @@ def test_customer_id_unique(raw):
 
 
 # step 1: ages are plausible
-# --
+def test_age_is_plausible(raw):
+    n = (raw["age"] < 18).sum()
+    assert n == 0, f"{n} rows have an invalid age"
 
 # step 2: charges make sense
-# --
+def test_monthly_charges_nonnegative(raw):
+    n = (raw["monthly_charges"] < 0).sum()
+    assert n == 0, f"{n} rows have negative monthly charges"
 
 # step 3: category columns only contain the labels you expect (try @pytest.mark.parametrize)
-# --
+@pytest.mark.parametrize("column, valid_labels", [
+    ("contract_type", [
+        "Month-to-month",
+        "One year",
+        "Two year"
+    ]),
+    ("payment_method", [
+        "Electronic check",
+        "Mailed check",
+        "Credit card",
+        "Bank transfer"
+    ])
+])
+def test_category_labels(raw, column, valid_labels):
+    n = (~raw[column].is_in(valid_labels)).sum()
+    assert n == 0, f"{n} rows have invalid {column} labels"
 
-# step 4: your own idea
-# --
+# step 4: total charges are not missing
+def test_total_charges_not_missing(raw):
+    n = raw["total_charges"].null_count()
+    assert n == 0, f"{n} rows have missing total charges"
